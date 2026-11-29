@@ -1,11 +1,11 @@
-// Decides whether a source comment is written in French, for the quality ratchet (tools/quality/measure.ts), which
+// Decides whether a source comment is written in French, for a quality ratchet, which
 // counts one finding per French comment so that their number only goes down. It does not translate nor judge the
 // English of a comment, and it is not a lint error: `eslint.config.js` does not load it.
 import { Linter, type Rule } from "eslint";
 import { parser } from "typescript-eslint";
 
 /** French function words that are not common English words, matched as whole words, case ignored. None of the 21
- *  appears in the 502 single comments of `packages/docs-scribe/src/extractor/docx-reader/` (18/11/2026), and none was seen used
+ *  appears in the 502 single comments of docs-scribe's `src/extractor/docx-reader/` (18/11/2026), and none was seen used
  *  as an English or technical word (`LE`, `DES`, `EST`) in the production code: no candidate was set aside. */
 export const FRENCH_FUNCTION_WORDS: ReadonlySet<string> = new Set([
   "le",
@@ -33,7 +33,7 @@ export const FRENCH_FUNCTION_WORDS: ReadonlySet<string> = new Set([
 
 /** Starting value to calibrate: a comment with at least this many function words is French. The two populations
  *  (18/11/2026, comments judged as `commentUnits` groups them): English comments wrongly reported, 0 of 372 in
- *  `docx-reader/`; French comments missed, 1 of 18 in `packages/reader/src/layout/gutter.ts` (« L'abscisse de la
+ *  `docx-reader/`; French comments missed, 1 of 18 in pdf-skryba's `src/layout/gutter.ts` (« L'abscisse de la
  *  coupe. », one function word). An English comment that quotes French words is reported too, by decision: it counts
  *  until the quote is translated. */
 export const FRENCH_WORD_THRESHOLD = 3;
@@ -88,7 +88,7 @@ const noFrenchComment: Rule.RuleModule = {
 export const localPlugin = { rules: { "no-french-comment": noFrenchComment } };
 
 /** The first line of each French comment of a TypeScript source: the rule itself, run on one text. For the guard that
- *  holds `packages/` at zero, tests included (`tools/package-partition.test.ts`). A text that does not parse throws. */
+ *  holds the libraries at zero, tests included. A text that does not parse throws. */
 export function frenchCommentLines(source: string): number[] {
   // A comment is part of the text: a file whose whole text stays below the threshold has no French comment to parse for.
   if (frenchWordCount(source) < FRENCH_WORD_THRESHOLD) return [];

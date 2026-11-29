@@ -6,7 +6,7 @@
  *  `tableExceedsCaps` is the ONE decision, on COUNTS only: the control readings of Word and PowerPoint
  *  (`pipeline/source-reading-*.ts`) count from their own XML and ask it, so the page and the check withhold the same tables.
  *  NOT here: the cap of a worksheet tab (`extractor/sheet-workbook.ts`, same constant), the removal of the empty columns from
- *  what is published (`renderer/storage.ts`), nor the wording of the remark.
+ *  what is published (a consumer's renderer), nor the wording of the remark.
  *  A table taken out reports its texts to `recordRemoval` (the PDF declares them as deliberate removals of the text check).
  *  Called by: `extractor/docx-reader/index.ts`, `extractor/pptx.ts`, `extractor/pdf.ts`; `tableExceedsCaps` also by
  *  `pipeline/source-reading-table.ts`. */
@@ -18,9 +18,8 @@ import { tableGridWidth, withoutEmptyTableParts } from "./table-empty-parts";
 
 /** True when a table of `gridWidth` grid columns and `rows` rows, both counted AFTER its empty columns and empty header row are
  *  removed, is not published. `limits` CARRIES the two caps; a cap it leaves out is NOT a cap at all (`NO_CAP`), so
- *  nothing is withheld — since 09/11/2026 the ceilings live in the app (`core/document-caps.ts#PRODUCT_READER_LIMITS`)
- *  and a reading given none holds nothing back. This said « the product's » until 10/11/2026 and was read that way by
- *  the bench, which then published tables the sync withholds. */
+ *  nothing is withheld — since 09/11/2026 the ceilings are the consumer's, and a reading given none holds nothing
+ *  back. */
 export const tableExceedsCaps = (gridWidth: number, rows: number, limits?: ReaderLimits): boolean =>
   gridWidth > (limits?.tableCols ?? NO_CAP) || rows > (limits?.tableRows ?? NO_CAP);
 

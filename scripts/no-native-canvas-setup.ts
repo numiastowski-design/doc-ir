@@ -1,5 +1,5 @@
-/** Hides `@napi-rs/canvas` from every test worker, so the tests run the way production does (Forge never gets it).
- *  NOT here: the guard that this hiding works (`tools/no-native-canvas.test.ts`).
+/** Hides `@napi-rs/canvas` from every test worker, so the tests run the way a consumer's runtime without native modules does.
+ *  NOT here: a guard that this hiding works.
  *  Called by: `vitest.config.ts`, as a setup file of every project. */
 
 import { createRequire } from "node:module";

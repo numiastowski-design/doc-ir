@@ -3,11 +3,12 @@
  *  blanks, an image, an anchor or any other published block. A merged cell loses one span per removed column it covers; an empty
  *  one covering only removed columns goes. The relative widths of a removed column go with it. An all-empty header row is left
  *  out and the row after it keeps its own kind. Cost O(rows x grid width + cells), whatever the spans
- *  (the app's `src/renderer/storage.empty-parts-hostile-spans.test.ts`, `table-empty-parts.equivalence.test.ts`).
- *  NOT here: the empty `<tr>` left by spans (`renderer/storage.ts#withoutEmptyRows`), the PDF's own column analysis
+ *  (`table-empty-parts.equivalence.test.ts`).
+ *  NOT here: the empty `<tr>` left by spans (a renderer's business), the PDF's own column analysis
  *  (`extractor/pdf-table-render.ts`), the PDF reader's fold of a header painted in layers (`lib/table-leading-bands.ts`), nor
  *  any reading of a source file.
- *  Called by: `renderer/storage.ts`, `lib/table-width-cap.ts`, `lib/table-leading-bands.ts`, `extractor/docx-reader/body.ts`. */
+ *  Called by: `lib/table-width-cap.ts`, `lib/table-leading-bands.ts`, `extractor/docx-reader/body.ts`, and a consumer's
+ *  renderer. */
 
 import type { IRBlock } from "./ir";
 

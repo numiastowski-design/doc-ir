@@ -20,7 +20,7 @@
  * WHY WITHOUT A LIBRARY, AND WITHOUT COMPRESSION. A `zlib` stream accepts
  * STORED blocks, that is uncompressed ones: a two-byte header, then
  * the data as is, then an Adler-32 sum. It is valid zlib, which
- * any decoder reads. It avoids adding a dependency to the Forge bundle to
+ * any decoder reads. It avoids adding a dependency to a consumer's bundle to
  * save a few hundred bytes on a 16×16 image — and it keeps
  * the encoder DETERMINISTIC by construction, hence same pixels, same bytes,
  * same `sha256`, hence no attachment republished for no reason.

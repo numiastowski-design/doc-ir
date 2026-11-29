@@ -7,13 +7,11 @@
  * the letter count of the conservation check, the PNG signature test, and the shapes the app stores or renders.
  * Load-free, like `./base-light.ts`.
  *
- * Decides: which names of the base the app may take without their being public; `src/app-library-surface.test.ts`
- * pins the list and refuses a name nobody takes.
+ * Decides: which names of the base the app may take without their being public.
  * NOT here: the public names (`./base.ts`, `./base-light.ts`), what a browser bundle embeds
  * (`./base-first-party-browser.ts`), nor any logic — every name is re-exported from the module that owns it.
- * Called by: `src/readers/index.ts`, `src/readers/light.ts`, `src/readers/dispatch.ts`, `src/readers/image.ts`; two
- * names by the publisher's tests and tools alone — `READER_ERROR_CODES` (the test of the app's bridge walks every
- * code) and `symbolFontText` (the bench translates the page's words as the readers translate the source's).
+ * Called by: the publishing app's reading layer; two names by its tests and tools alone — `READER_ERROR_CODES` (a test
+ * walks every code) and `symbolFontText` (a bench translates the page's words as the readers translate the source's).
  */
 
 export { isPng } from "../extractor/image-pixel-width";

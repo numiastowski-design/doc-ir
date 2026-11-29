@@ -1,5 +1,5 @@
 /** What a private-use point written in the Symbol font draws: Word stores θ as U+F071, − as U+F02D, • as U+F0B7, and
- *  Confluence draws nothing for such a point and search cannot find it. Here the point becomes the character it draws,
+ *  a web page draws nothing for such a point and search cannot find it. Here the point becomes the character it draws,
  *  by the official table (ISO 32000-1 Annex D.5 « Symbol Set and Encoding », glyph names to Unicode by the Adobe Glyph
  *  List), and ONLY when the font is Symbol (26/10/2026). The table was generated once from pdfjs-dist
  *  (`SymbolSetEncoding` × `getGlyphsUnicode()`), now removed from the product; the table is ours and stays.
@@ -10,12 +10,12 @@
  *  Written limits: Wingdings and every other symbol font keep their points (another table). ASCII written in a Symbol
  *  font (« q » for θ) is not translated: pdf.js gave U+F0xx when Word wrote a ToUnicode, translated a non-embedded
  *  Symbol itself, and only an embedded simple symbolic TrueType without ToUnicode gave ASCII (measured before its removal). `w:t` text in a run whose
- *  `w:rFonts` is Symbol is not read by the app as symbols. PowerPoint is translated too, when a run's `a:sym` or `a:latin` typeface
+ *  `w:rFonts` is Symbol is not read as symbols. PowerPoint is translated too, when a run's `a:sym` or `a:latin` typeface
  *  is Symbol (`extractor/pptx-reader/text.ts#isSymbolRun`; a written `a:sym` decides alone). A Symbol font a run INHERITS (`a:defRPr` of a
  *  list style, layout or master) is not seen: only the run's own `a:rPr` counts.
  *  NOT here: where the font name comes from (each reader reads its own).
  *  Called by: `extractor/docx-reader/body.ts`, `pipeline/source-reading-docx.ts`, `extractor/glyph-positions.ts`,
- *  `extractor/pdf-source.ts`, `extractor/pptx-reader/text.ts`, `pipeline/source-reading-pptx.ts`, `tools/bench/words.ts`. */
+ *  `extractor/pdf-source.ts`, `extractor/pptx-reader/text.ts`, `pipeline/source-reading-pptx.ts`. */
 
 /** Symbol code (0x20–0xFE) → Unicode code point, exclusions and Greek bias already applied (160 rows). */
 const ROWS: ReadonlyArray<readonly [number, number]> = [

@@ -1,7 +1,7 @@
 /** Whether the storage XHTML about to be published still carries every letter of the PDF's own text: a typed verdict — ok, lost, glued or abstain — with its rule, its margin and the pages concerned, from two readings that must agree.
- *  NOT here: what the publish path keeps of a verdict (`pipeline/publish-conservation.ts`), the repairs of glued words, lost passages and cut paragraphs (`pipeline/glued-word-repair.ts`, `pipeline/lost-text-repair.ts`, `pipeline/cut-paragraph-repair.ts`), the furniture decision (`extractor/pdf-document-scale.ts`), nor the comparison for a format that declares its text (`pipeline/declared-format-conservation.ts`) — only a PDF has no declared text to trust, so only its verdict is computed here.
+ *  NOT here: what a consumer's publish path keeps of a verdict, the repairs of glued words, lost passages and cut paragraphs (`pipeline/glued-word-repair.ts`, `pipeline/lost-text-repair.ts`, `pipeline/cut-paragraph-repair.ts`), the furniture decision (`extractor/pdf-document-scale.ts`), nor the comparison for a format that declares its text (`pipeline/declared-format-conservation.ts`) — only a PDF has no declared text to trust, so only its verdict is computed here.
  *  Also hosts the page reading shared with the declared formats (`TAG`, `INLINE_TAGS`, `dropScaffolding`, `readPage`, `decodePageEntities`).
- *  Called by: `pipeline/publish-conservation.ts`, `pipeline/glued-word-repair.ts`, `pipeline/lost-text-repair.ts` and `pipeline/cut-paragraph-repair.ts` for where a page word sits in the XHTML, `pipeline/adf-conservation.ts` for the page letters, and `pipeline/declared-format-conservation.ts` for the shared page reading. */
+ *  Called by: `pipeline/glued-word-repair.ts`, `pipeline/lost-text-repair.ts` and `pipeline/cut-paragraph-repair.ts` for where a page word sits in the XHTML, `pipeline/declared-format-conservation.ts` for the shared page reading, and a consumer's publish path for the verdict and the page letters. */
 
 /**
  * WHY TWO READINGS (design validated by 21/09/2026).
@@ -16,17 +16,16 @@
  * but the letters can no longer cover — an earlier leftover already took them
  * — means the two readings tell different stories: we abstain.
  *
- * NO THRESHOLD: a real render loses exactly 0 letters (fixture 24 in the app's
- * `src/conservation/publish-conservation.pdf-text.fixtures.test.ts`), so the margin is simply the number of
+ * NO THRESHOLD: a real render loses exactly 0 letters (measured on a real
+ * fixture by the publishing app), so the margin is simply the number of
  * letters beyond 0.
  *
- * ⚠️ CLIENT TEXT. `respacings` and `lostPassages` carry the document's own
- * words, because a repair needs them. They live in memory only: never stored
- * in an entity. What may travel into a RECORD is the counts and the page
- * numbers. The ONE exception (lot C addendum, 29/09/2026): `lostWords`
- * below, which `pipeline/publish-conservation.ts` hands on to the
- * DEVELOPMENT-only log line of `adapters/conservation-log.ts` — never
- * production, never a page, never an entity.
+ * ⚠️ DOCUMENT TEXT. `respacings` and `lostPassages` carry the document's own
+ * words, because a repair needs them. They are meant to live in memory only:
+ * what a consumer may store is the counts and the page numbers. The ONE
+ * exception (29/09/2026): `lostWords` below, meant for a consumer's
+ * DEVELOPMENT log only — never production, never a page, never a stored
+ * record.
  */
 
 /** What this check needs from a text run — a subset of `PdfTextRun`. */
@@ -126,11 +125,9 @@ export interface ConservationVerdict {
 }
 
 /** The lost source words themselves, normalised like every other word this
- *  check compares (`conservationKey`) — for the dashboard's cause groups and
- *  the DEVELOPMENT-only log line only (lot C addendum,
- *  `pipeline/publish-conservation.ts`, `adapters/conservation-log.ts`): in
- *  memory, built from `lostPassages`, never stored in an entity and never on
- *  a page (module note above still holds — this reads the SAME in-memory
+ *  check compares (`conservationKey`) — for a consumer's cause groups and
+ *  its DEVELOPMENT log only: in memory, built from `lostPassages`, never
+ *  meant to be stored nor put on a page (module note above still holds — this reads the SAME in-memory
  *  verdict a repair already reads). */
 export const lostWords = (verdict: Pick<ConservationVerdict, "lostPassages">): string[] =>
   verdict.lostPassages
@@ -189,8 +186,7 @@ interface SourceWord {
 /**
  * Runs in content-stream order → text, by geometry alone and independently of
  * the render: two runs are glued only when they share a baseline and the gap
- * between them is under 0.15 em. Same reading as `tools/render-lint.ts`,
- * rewritten here because `src/` never imports `tools/`. `owner[k]` is the run
+ * between them is under 0.15 em. `owner[k]` is the run
  * character `k` of the text came from, -1 for a space this reading added.
  */
 const joinRuns = (runs: readonly ConservationRun[]): { text: string; owner: number[] } => {
@@ -262,8 +258,8 @@ export interface PublishedPage {
    *  `paragraph`: the block is a plain paragraph of prose — not a cell, not a list item, not a heading. Joining two
    *  blocks is only ever proposed for two of those.
    *  `joinableWithNext`: nothing of the page sits between this block and the next one, so joining them would move no
-   *  other content. In Confluence's storage format that means two `<p>` elements side by side with only blank text
-   *  between them; in another destination it means whatever that destination's « side by side » is. */
+   *  other content. In an XHTML page that means two `<p>` elements side by side with only blank text between them; in
+   *  another destination it means whatever that destination's « side by side » is. */
   readonly blockFacts?: readonly { readonly paragraph: boolean; readonly joinableWithNext: boolean }[];
   /**
    * THE PAGE'S UNITS, as the caller cuts them: what its destination treats as one block-level element — a paragraph, a
@@ -295,8 +291,8 @@ export interface PublishedPage {
  *
  * The check proves what is wrong and WHERE, in the coordinates of the page it was given — a block index, and a
  * character index inside that block's text. It never writes the page: composing markup is the caller's job, because
- * only the caller knows its markup. So a repair comes back as a list of these, and the caller applies them (for
- * Confluence, `pipeline/confluence-page-edits.ts#applyPageEdits`), re-checks, and keeps or undoes the lot.
+ * only the caller knows its markup. So a repair comes back as a list of these, and the caller applies them in its own
+ * markup, re-checks, and keeps or undoes the lot.
  *
  * `insert-space`: put one space inside block `block`, before the character at `atChar` — the re-split of a glued word.
  * `insert-block-after`: publish `text` as a NEW block of its own, right after block `block` (`-1` means before the
@@ -306,7 +302,7 @@ export interface PublishedPage {
  *   source proves were cut in mid-sentence.
  *
  * Every index is one in the `PublishedPage` as given: a caller that applies several edits applies them so that they do
- * not shift one another (back to front, as the Confluence applier does).
+ * not shift one another (back to front, for instance).
  */
 export type PageEdit =
   | { readonly kind: "insert-space"; readonly block: number; readonly atChar: number }
@@ -465,7 +461,7 @@ const pagesOf = (indices: Iterable<number>, words: readonly SourceWord[]): numbe
 export function textConservation<R extends ConservationRun>(
   sourceRuns: readonly (readonly R[])[],
   /** The page: its TEXT block by block. No markup ever reaches this check (09/11/2026) — the caller converts its own
-   *  render (`pipeline/confluence-page-reading.ts#confluencePageOf` for Confluence). */
+   *  render into this shape. */
   published: PublishedPage,
   options: ConservationOptions = {},
 ): ConservationVerdict {

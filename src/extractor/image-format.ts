@@ -3,7 +3,7 @@
  *  too short to hold the sizes, has no header here.
  *  Two JPEG segment walks exist and both are legitimate: `jpegHeader` below (stops at the first start-of-frame, reads
  *  the size and the EXIF orientation) and `jpeg/markers.ts` (reads the whole stream and refuses what the decoder cannot
- *  read). NOT here: the published width (`renderer/storage.ts#publishedImageWidthPx`), the reduction
+ *  read). NOT here: the width an image is published at (the publishing app's choice), the reduction
  *  (`extractor/image-reduction.ts`).
  *  Called by: `extractor/image-pixel-width.ts`, `extractor/image-reduction.ts`, `extractor/pptx-reader/picture.ts`,
  *  `extractor/slide-svg.ts`. */

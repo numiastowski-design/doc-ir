@@ -6,6 +6,6 @@
  *  The shared definition: the app takes it through the base's first-party entry (`lib/base-first-party.ts`). One private
  *  copy stays, in `layout/induced-markers.ts`, a file written with no import at all.
  *  Called by: `extractor/smartart.ts` of the reader package and `lib/base-first-party.ts`; two of its test supports
- *  (`extractor/jpeg/jpeg-fixtures.test.support.ts`, `extractor/xml/xml-fixtures.test.support.ts`); the app's
- *  `src/library-boundary.test.support.ts`. */
+ *  (`extractor/jpeg/jpeg-fixtures.test.support.ts`, `extractor/xml/xml-fixtures.test.support.ts`); and the publishing
+ *  app's own tests. */
 export const byCodeUnit = (left: string, right: string): number => (left < right ? -1 : Number(left > right));
