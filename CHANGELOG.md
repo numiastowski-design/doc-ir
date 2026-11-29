@@ -23,7 +23,8 @@ consumer. Every change below breaks the published surface; no deprecated alias i
   `"hStackBar"` → `{ plot: "bar", barDirection: "bar", grouping: "stacked" }`,
   `"line"` → `{ plot: "line", grouping: "standard" }`, `"pie"` → `{ plot: "pie" }`,
   `"donut"` → `{ plot: "doughnut" }`. `ChartDrawingType` (`doc-ir/internal`) → `ChartDrawingKind`, `ChartPlot`,
-  `ChartBarDirection` (`doc-ir/internal`).
+  `ChartBarDirection` (`doc-ir/internal`). `ChartDrawing` is now an intersection type, no longer an interface: code
+  that wrote `interface X extends ChartDrawing` writes `type X = ChartDrawing & { … }`.
 - `PageLanguage`: `"fr" | "en"` → `string`, a BCP 47 language tag (RFC 5646). A reader folds it by its primary
   language subtag, case ignored, to the tables it carries: French for `fr`, English for any other language. The fold
   is `labelLanguageOf(tag): LabelLanguage` (`LabelLanguage = "en" | "fr"`), new in `doc-ir/internal`. `"fr"` and

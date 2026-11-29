@@ -41,6 +41,13 @@ describe("resolveLabels", () => {
   });
 });
 
+describe("the page language, loosely written", () => {
+  it("reads a POSIX locale (`fr_FR`) like its tag, and an absent value as English, never throwing", () => {
+    expect(["fr_FR", "FR_be", "en_US"].map(labelLanguageOf)).toEqual(["fr", "fr", "en"]);
+    expect(labelLanguageOf(undefined as unknown as string)).toBe("en");
+  });
+});
+
 describe("the page language is a BCP 47 tag, folded to the tables the library carries", () => {
   it("takes the primary language subtag, case ignored: French tables for `fr`, English for any other", () => {
     expect(["fr", "fr-CA", "FR-be", "en", "en-GB", "de", "de-CH", "pl", "ja-JP"].map(labelLanguageOf)).toEqual([

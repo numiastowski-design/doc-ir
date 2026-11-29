@@ -28,9 +28,12 @@ export interface PageLabels {
 export type LabelLanguage = "en" | "fr";
 
 /** The table language of a BCP 47 tag (RFC 5646 §2.2.1: the primary language subtag comes first, case does not
- *  matter): French for `fr`, English for any other language, so that no tag is refused. */
-export const labelLanguageOf = (tag: PageLanguage): LabelLanguage =>
-  tag.split("-", 1)[0]!.toLowerCase() === "fr" ? "fr" : "en";
+ *  matter): French for `fr`, English for any other language, so that no tag is refused. A POSIX locale's underscore
+ *  (`fr_FR`) separates like a hyphen, and a missing value from an untyped caller reads as English. */
+export const labelLanguageOf = (tag: PageLanguage): LabelLanguage => {
+  const primary = (typeof tag === "string" ? tag : "").split(/[-_]/u, 1)[0] ?? "";
+  return primary.toLowerCase() === "fr" ? "fr" : "en";
+};
 
 const noteCallLabelOf: PageLabels["noteCallLabel"] = (n) => `[${n}]`;
 
