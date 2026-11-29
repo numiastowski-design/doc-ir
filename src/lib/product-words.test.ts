@@ -1,13 +1,14 @@
-// The shipped source names no product: no publishing platform, no host runtime, no model provider. A new occurrence of
-// any word below in `src/` (tests and their supports aside) fails here; the allow-list holds the occurrences that exist
-// today, file by file and word by word, counted, so it can only shrink.
+// The source names no product: no publishing platform, no host runtime, no model provider, no app. An occurrence of any
+// word below in `src/` (tests and their supports aside, they may quote one to test the scan) or in `scripts/` (not
+// shipped, but read in the public repository) fails here.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-const SRC = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const SCANNED = ["src", "scripts"];
 
 /** The product words, each matched case ignored. */
 const PRODUCT_WORDS: Readonly<Record<string, RegExp>> = {
@@ -19,12 +20,7 @@ const PRODUCT_WORDS: Readonly<Record<string, RegExp>> = {
   miksumia: /\bmiksumia\b/giu,
   "drive:": /\bdrive:/giu,
   "ac:": /\bac:/giu,
-};
-
-/** To be removed by the neutral-types lot: the occurrences the current types still hold (`ColumnsLayout` and its
- *  platform values, `INTERNAL_HREF_FORM` and the `drive:` link target it guards). Path relative to `src/`. */
-const ALLOWED: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "lib/ir.ts": { confluence: 2, "ac:": 1, "drive:": 3 },
+  d2c: /\bd2c\b/giu,
 };
 
 const shippedSources = (dir: string): string[] =>
@@ -37,13 +33,13 @@ const shippedSources = (dir: string): string[] =>
 
 const occurrences = (): Record<string, Record<string, number>> => {
   const found: Record<string, Record<string, number>> = {};
-  for (const path of shippedSources(SRC)) {
+  for (const path of SCANNED.flatMap((dir) => shippedSources(join(ROOT, dir)))) {
     // CRLF folded at the read: a checkout on Windows must count the same.
     const text = readFileSync(path, "utf8").replace(/\r\n/gu, "\n");
     for (const [word, pattern] of Object.entries(PRODUCT_WORDS)) {
       const count = text.match(pattern)?.length ?? 0;
       if (count === 0) continue;
-      const file = relative(SRC, path).split("\\").join("/");
+      const file = relative(ROOT, path).split("\\").join("/");
       (found[file] ??= {})[word] = count;
     }
   }
@@ -51,8 +47,8 @@ const occurrences = (): Record<string, Record<string, number>> => {
 };
 
 describe("product words in shipped source", () => {
-  it("holds exactly the allow-listed occurrences, and no new one", () => {
-    expect(occurrences()).toEqual(ALLOWED);
+  it("holds none", () => {
+    expect(occurrences()).toEqual({});
   });
 
   it("🔴 the scan sees a product word where one is written", () => {
@@ -60,5 +56,7 @@ describe("product words in shipped source", () => {
     expect("a `drive:abc` link".match(PRODUCT_WORDS["drive:"]!)?.length).toBe(1);
     expect("a forgery, a mac: address".match(PRODUCT_WORDS.forge!)).toBeNull();
     expect("a mac: address".match(PRODUCT_WORDS["ac:"]!)).toBeNull();
+    expect('Symbol.for("d2c.flag")'.match(PRODUCT_WORDS.d2c!)?.length).toBe(1);
+    expect("ad2cb".match(PRODUCT_WORDS.d2c!)).toBeNull();
   });
 });

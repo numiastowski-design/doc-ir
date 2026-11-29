@@ -1,6 +1,6 @@
 /**
  * THE LOAD-FREE ENTRY OF THE BASE: the document a reader hands back, what it could not publish, the reader's error and
- * limits, the vision port, and the word-conservation check with the shapes it speaks in.
+ * limits, the page-text contract, and the word-conservation check with the shapes it speaks in.
  *
  * WHICH NAMES. Only names a published door of a reader already hands to third parties: the base adds no promise of its
  * own here, it is where those names are defined. `src/app-library-surface.test.ts` holds that rule name by name.
@@ -41,4 +41,4 @@ export type {
   Respacing,
   SourceWordLink,
 } from "../pipeline/text-conservation";
-export type { VisionPort, VisionResult } from "./vision-port";
+export type { PageText, PageTextReader } from "./page-text-reader";

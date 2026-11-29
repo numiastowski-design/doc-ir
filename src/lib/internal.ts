@@ -58,11 +58,20 @@ export {
 export { collapseBlanks } from "./blanks";
 export { byCodeUnit } from "./code-unit-order";
 export { sha256Hex } from "./digest";
-export { DIAGRAM_TEXT_SEPARATOR, INTERNAL_HREF_FORM, diagramParagraphs, emptyTabBlocks, joinedInlines } from "./ir";
-export type { BlockAlign, ChartAxis, ChartDrawingType, DiagramRelation, DiagramTextSection, IRTable } from "./ir";
+export { DIAGRAM_TEXT_SEPARATOR, RESERVED_HREF_FORM, diagramParagraphs, emptyTabBlocks, joinedInlines } from "./ir";
+export type {
+  BlockAlign,
+  ChartAxis,
+  ChartBarDirection,
+  ChartDrawingKind,
+  ChartPlot,
+  DiagramRelation,
+  DiagramTextSection,
+  IRTable,
+} from "./ir";
 export { mapBlockChildren, mapInlines, walkBlocks, walkInlines } from "./ir-walk";
-export { resolveLabels } from "./page-labels";
-export type { PageLabels } from "./page-labels";
+export { labelLanguageOf, resolveLabels } from "./page-labels";
+export type { LabelLanguage, PageLabels } from "./page-labels";
 export {
   MAX_CHART_CELLS,
   MAX_CHART_LEVELS,
@@ -81,5 +90,5 @@ export type { PdfToolLabel } from "./reader-types";
 export { isSymbolFont, symbolFontText } from "./symbol-font";
 export { anchorsOf, hasContent, rowsBelow, spanOf, tableGridWidth, withoutEmptyTableParts } from "./table-empty-parts";
 export { tableExceedsCaps, withholdOversizedTables } from "./table-width-cap";
-export type { BinaryRef } from "./vision-port";
+export type { BinaryRef } from "./page-text-reader";
 export { detectLanguageFromSample } from "../pipeline/detect-language";

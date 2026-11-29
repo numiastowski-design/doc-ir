@@ -7,8 +7,10 @@
 
 /** The ONE language a page's labels are written in (30/09/2026): the labels a reader writes into the
  *  document and the numbers and dates of spreadsheets. The caller chooses it; the library never
- *  guesses it. */
-export type PageLanguage = "fr" | "en";
+ *  guesses it. A BCP 47 language tag (RFC 5646), `fr`, `en-GB`, `de-CH`…: a reader folds it, by its
+ *  primary language subtag, to the tables it carries (`lib/page-labels.ts#labelLanguageOf`: French for
+ *  `fr`, English for every other language). */
+export type PageLanguage = string;
 
 /** A notice (29/09/2026): a fact an extraction produced, reported BESIDE the
  *  document rather than written into it — the reader adds nothing to a page,
