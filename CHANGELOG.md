@@ -6,7 +6,7 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-11-29
 
 The published types state facts of the document, in the words of the norms the formats follow, and name no
 consumer. Every change below breaks the published surface; no deprecated alias is kept.
