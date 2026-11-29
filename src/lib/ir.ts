@@ -57,19 +57,36 @@ export type ColumnsLayout =
 /** The role of a chart axis, not a screen direction: `x` the category axis (horizontal bars lay it vertically), `y` a value axis, `z` a series (depth) axis. */
 export type ChartAxis = "x" | "y" | "z";
 
-/** The components the chart macro can draw: vertical / horizontal bars, plain or stacked, lines, pie, donut. */
-export type ChartDrawingType = "bar" | "stackBar" | "hBar" | "hStackBar" | "line" | "pie" | "donut";
+/** A chart's plot group, named after its element in ECMA-376 Part 1 §21.2.2 (`c:barChart`, `c:lineChart`, `c:pieChart`,
+ *  `c:doughnutChart`; their 3D groups give the same plot). */
+export type ChartPlot = "bar" | "line" | "pie" | "doughnut";
 
-/** What a native chart needs, besides its table, to be DRAWN by the macro: its type and, per series (the table's columns after the category
+/** The direction of a bar chart's bars, `c:barDir` (ECMA-376 Part 1 §21.2.2.17, ST_BarDir): `col` vertical, `bar` horizontal. */
+export type ChartBarDirection = "bar" | "col";
+
+/** How a chart is drawn, in the words of its `c:plotArea` (ECMA-376 Part 1 §21.2.2) — only the drawings whose numbers a
+ *  reader can state as the chart shows them:
+ *  - `bar`: `c:barDir` and `c:grouping` (§21.2.2.76, ST_BarGrouping), `clustered` or `stacked`. `clustered` also stands
+ *    for an absent grouping (the norm's default) and for `standard`, which only places the series one behind the other
+ *    in depth. `percentStacked` has no drawing: its numbers are not the ones shown.
+ *  - `line`: `c:grouping` `standard` (or absent); a stacked line has no drawing.
+ *  - `pie`, `doughnut`: no grouping. A pie of pie (`c:ofPieChart`) is not a pie.
+ *  Any other plot group, or several in one chart: no drawing. */
+export type ChartDrawingKind =
+  | { plot: "bar"; barDirection: ChartBarDirection; grouping: "clustered" | "stacked" }
+  | { plot: "line"; grouping: "standard" }
+  | { plot: "pie" }
+  | { plot: "doughnut" };
+
+/** What a native chart holds, besides its table, to be DRAWN: how it is drawn and, per series (the table's columns after the category
  *  column), the numbers as the chart shows them (`null`: a blank point), one per table row. Names and categories are the table's own words, so a
- *  translated table gives a translated drawing. Absent: the chart has no faithful component, the table stands alone. */
-export interface ChartDrawing {
-  type: ChartDrawingType;
+ *  translated table gives a translated drawing. Absent: no drawing states the chart faithfully, the table stands alone. */
+export type ChartDrawing = ChartDrawingKind & {
   values: (number | null)[][];
   /** The category axis runs from its last category to its first (`c:orientation val="maxMin"`, ECMA-376 Part 1 §21.2.2.130): the DRAWING lists
    *  the table's rows last first. `values` and the table keep the document's order. Absent: first to last. */
   categoriesReversed?: true;
-}
+};
 
 /** Tabular data extracted from a native chart or a sheet. */
 export interface TableData {
@@ -182,7 +199,7 @@ export type IRBlock =
       image?: ImageRef;
       data: TableData;
       title?: string;
-      /** Set by the chart reader when a consumer's chart component can draw this chart. */ drawing?: ChartDrawing;
+      /** Set by the chart reader when a drawing states this chart faithfully (`ChartDrawing`). */ drawing?: ChartDrawing;
       /** Axis titles NOT carried by the table's top-left cell, in document order: a consumer publishes each as a labelled line under the
        *  table; `x` the category axis (or a scatter's horizontal value axis), `y` a value axis, `z` a series (depth) axis. */ axisTitles?: {
         axis: ChartAxis;
