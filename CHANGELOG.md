@@ -6,6 +6,46 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.4.0] - Unreleased
+
+The published types state facts of the document, in the words of the norms the formats follow, and name no
+consumer. Every change below breaks the published surface; no deprecated alias is kept.
+
+### Changed (breaking)
+
+- Chart drawing, in the words of ECMA-376 Part 1 §21.2 (`c:plotArea`): `ChartDrawing.type: ChartDrawingType` →
+  `ChartDrawing = ChartDrawingKind & { values, categoriesReversed? }`, with `plot` (`ChartPlot`:
+  `"bar" | "line" | "pie" | "doughnut"`), `barDirection` (`ChartBarDirection`: `"bar" | "col"`, `c:barDir`
+  §21.2.2.17) and `grouping` (§21.2.2.76). Each former value maps to one shape:
+  `"bar"` → `{ plot: "bar", barDirection: "col", grouping: "clustered" }`,
+  `"stackBar"` → `{ plot: "bar", barDirection: "col", grouping: "stacked" }`,
+  `"hBar"` → `{ plot: "bar", barDirection: "bar", grouping: "clustered" }`,
+  `"hStackBar"` → `{ plot: "bar", barDirection: "bar", grouping: "stacked" }`,
+  `"line"` → `{ plot: "line", grouping: "standard" }`, `"pie"` → `{ plot: "pie" }`,
+  `"donut"` → `{ plot: "doughnut" }`. `ChartDrawingType` (`doc-ir/internal`) → `ChartDrawingKind`, `ChartPlot`,
+  `ChartBarDirection` (`doc-ir/internal`).
+- `PageLanguage`: `"fr" | "en"` → `string`, a BCP 47 language tag (RFC 5646). A reader folds it by its primary
+  language subtag, case ignored, to the tables it carries: French for `fr`, English for any other language. The fold
+  is `labelLanguageOf(tag): LabelLanguage` (`LabelLanguage = "en" | "fr"`), new in `doc-ir/internal`. `"fr"` and
+  `"en"` are valid tags: a caller that passes them sees the same labels.
+- `VisionPort` → `PageTextReader`, `VisionResult` → `PageText`, `analyzeDocument(doc, opts)` →
+  `readPages(pdf, opts)`, same arguments, one `{ text, confidence }` per page. The module `lib/vision-port` →
+  `lib/page-text-reader` (`BinaryRef` unchanged, same entries).
+- `INTERNAL_HREF_FORM = /^(?:drive:|#)/i` → `RESERVED_HREF_FORM = /^#/` (`doc-ir/internal`): the library reserves
+  only the anchor form it mints. A consumer that rewrites hrefs into its own forms guards them itself.
+  `Inline.href`: an external href as the file declares it, or `#<name>`.
+
+### Removed (breaking)
+
+- `ColumnsLayout` (`doc-ir/first-party`) and the `layout` field of a `columns` block: the cells hold the facts a layout
+  needs (their number, a cell holding only a picture); a consumer deduces its layout from them.
+- `VisionResult.altSummary` and `VisionResult.structuredTables`: no reader read them.
+- `ImageRef.payloadRef`: a storage spelling of one host, written by no reader.
+
+### Documentation
+
+- The doc comments of the IR state the document's facts, no longer what a renderer or a publishing app does.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
