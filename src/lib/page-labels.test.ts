@@ -1,11 +1,13 @@
 /**
- * `resolveLabels` — the one place a caller's labels meet ours (étape 8 de `docs/PLAN-BIBLIOTHEQUE.md`).
+ * `resolveLabels` — the one place a caller's labels meet ours — and `labelLanguageOf`, the fold of a BCP 47 tag to our tables.
  * Failure values recorded before the code existed: `resolveLabels` did not exist, so a caller had no way in at all.
  * Run: npx vitest run --project=main src/lib/page-labels.test.ts
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { pageLabels, resolveLabels } from "./page-labels";
+import { labelLanguageOf, pageLabels, resolveLabels } from "./page-labels";
+import type { LabelLanguage } from "./page-labels";
+import type { PageLanguage } from "./reader-types";
 
 describe("resolveLabels", () => {
   it("no override: the page language's own table, unchanged", () => {
@@ -36,5 +38,32 @@ describe("resolveLabels", () => {
 
   it("an empty override is the page language's table", () => {
     expect(resolveLabels("en", {})).toEqual(pageLabels("en"));
+  });
+});
+
+describe("the page language is a BCP 47 tag, folded to the tables the library carries", () => {
+  it("takes the primary language subtag, case ignored: French tables for `fr`, English for any other", () => {
+    expect(["fr", "fr-CA", "FR-be", "en", "en-GB", "de", "de-CH", "pl", "ja-JP"].map(labelLanguageOf)).toEqual([
+      "fr",
+      "fr",
+      "fr",
+      "en",
+      "en",
+      "en",
+      "en",
+      "en",
+      "en",
+    ]);
+  });
+
+  it("writes the labels of the folded language", () => {
+    expect(pageLabels("fr-CA").slideTabTitle(4)).toBe("Diapositive 4");
+    expect(resolveLabels("de-DE").slideTabTitle(4)).toBe("Slide 4");
+  });
+
+  it("is a string at the type level: any tag is accepted", () => {
+    expectTypeOf<PageLanguage>().toEqualTypeOf<string>();
+    expectTypeOf(labelLanguageOf).returns.toEqualTypeOf<LabelLanguage>();
+    expectTypeOf<LabelLanguage>().toEqualTypeOf<"en" | "fr">();
   });
 });

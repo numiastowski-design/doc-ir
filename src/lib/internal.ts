@@ -70,8 +70,8 @@ export type {
   IRTable,
 } from "./ir";
 export { mapBlockChildren, mapInlines, walkBlocks, walkInlines } from "./ir-walk";
-export { resolveLabels } from "./page-labels";
-export type { PageLabels } from "./page-labels";
+export { labelLanguageOf, resolveLabels } from "./page-labels";
+export type { LabelLanguage, PageLabels } from "./page-labels";
 export {
   MAX_CHART_CELLS,
   MAX_CHART_LEVELS,
