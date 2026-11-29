@@ -98,6 +98,14 @@ export type DocumentNotice =
   /** `extractor/xlsx.ts`: formula cells the file carries no cached value for
    *  (decision (f)) — left empty on the published table, never invented. */
   | { kind: "formula-cells-empty"; sheet: string; count: number }
+  /** The xlsx reader: number cells whose display format code is outside the codes the reader writes — left empty on
+   *  the published table rather than showing the raw stored value (decision of 29/11/2026). One entry per sheet,
+   *  `count` >= 1. */
+  | { kind: "number-format-unsupported"; sheet: string; count: number }
+  /** The xlsx reader: conditional formatting rules that would change a number's display format but are not evaluated
+   *  (any rule but a `cellIs` comparison with constant operands) — those cells keep their own format (decision of
+   *  29/11/2026). One entry per sheet, `count` >= 1. */
+  | { kind: "conditional-format-unread"; sheet: string; count: number }
   /** `extractor/docx-reader/`: Word fields of the body with no computed result (no « separate », or an empty w:fldSimple)
    *  — published empty, never invented. One entry per document, `count` >= 1. */
   | { kind: "field-results-empty"; count: number }
