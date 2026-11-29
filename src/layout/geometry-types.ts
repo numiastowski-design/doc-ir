@@ -4,16 +4,16 @@
  *  (`layout/vector-grid.ts`) or from aligned columns (`layout/aligned-grid.ts`),
  *  the placement of fragments (`layout/fragment-cells.ts`), the column
  *  discriminant (`layout/column-discriminant.ts`).
- *  Called by: every other `layout/` geometry module, `core/entities.ts` (for
- *  `PdfTableOrigin` and `PdfTableDetection` alone), and the
+ *  Called by: every other `layout/` geometry module, a consumer that stores a
+ *  document's table detections (`PdfTableOrigin` and `PdfTableDetection` alone), and the
  *  `extractor/pdf-*.ts` files through the `layout/geometry.ts` façade. */
 
 /** Which detection stage found a table. Defined here, where the detector produces it, not where it is persisted: a
  *  pure module does not import upwards. */
 export type PdfTableOrigin = "vector-borders" | "alignment-no-borders" | "no-grid";
 
-/** One table candidate of a PDF page: which page, and which detection stage found it. The detectors PRODUCE it; `core/entities.ts` re-exports it
- *  because `SyncedDocument.pdfTableDetections` persists it. */
+/** One table candidate of a PDF page: which page, and which detection stage found it. The detectors PRODUCE it; a consumer may
+ *  persist it with the document it was read from. */
 export interface PdfTableDetection {
   pageIndex: number;
   origin: PdfTableOrigin;
@@ -73,18 +73,18 @@ export interface CellAssignment<T extends Fragment = Fragment> {
   /** `cells[row][col]` — every in-bounds fragment lands in exactly one
    *  cell here (its CENTER-based one — see `ambiguous` below for the
    *  fragments where that rule is uncertain), reading order preserved.
-   *  "Rien n'est perdu" (§8): a fragment is never dropped just for being
+   *  "Nothing is lost": a fragment is never dropped just for being
    *  ambiguous, only flagged as such IN ADDITION to being placed. */
   cells: T[][][];
   /** A fragment whose bounding box crosses a
    *  row or column boundary its OWN center-assigned cell doesn't own is
    *  flagged here: a merged cell, a multi-line entry spanning into the
    *  next row band, or a mis-detected boundary would all show up this
-   *  way. The "lightweight conservation invariant" jalon 1 needs — not
+   *  way. The "lightweight conservation invariant" the first milestone needs — not
    *  "was anything lost" (nothing ever is), but "does this grid explain
    *  every fragment WITHOUT ambiguity". A non-empty result downgrades
-   *  confidence in the detected grid; jalon 2 is where that becomes an
-   *  actual régime-1/régime-2 decision. */
+   *  confidence in the detected grid; the second milestone is where that becomes an
+   *  actual decision between the two table regimes. */
   ambiguous: T[];
   /** Fragments entirely outside the grid's bounding box — ordinary
    *  surrounding prose (a caption, a paragraph before/after the table),

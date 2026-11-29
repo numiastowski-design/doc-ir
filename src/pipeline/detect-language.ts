@@ -2,9 +2,9 @@
  *  — sampling windows of prose, scoring them against the profiles, and
  *  abstaining when the margin is too thin.
  *  NOT here: the per-language data (`pipeline/language-profiles.ts`), what
- *  « same language » means (`core/language.ts`), nor the decision to translate
- *  (`core/state-machine.ts#shouldTranslate`).
- *  Called by: `orchestrator/doc-processor.ts`. */
+ *  « same language » means to a consumer, nor the decision to translate
+ *  (the consumer's).
+ *  Called by: a consumer that decides whether to translate. */
 
 /**
  * Why local rather than a model call: detection exists to avoid sending away a document already written in the

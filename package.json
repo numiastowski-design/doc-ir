@@ -3,6 +3,7 @@
   "version": "0.3.0",
   "description": "The representation a read document comes back in, and the measure that says no word was lost. The base that pdf-skryba and docs-scribe share.",
   "license": "MIT",
+  "author": "Miksumia <contact@miksumia.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/numiastowski-design/doc-ir.git"

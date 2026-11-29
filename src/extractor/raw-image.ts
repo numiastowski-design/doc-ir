@@ -1,11 +1,10 @@
 /** The raw bytes of one image travelling beside an IR document, keyed by
- *  sha256 — the ONE definition (two copies lived in `dispatch.ts` and
- *  `image.ts` until the recensement of 28/09/2026, kept apart by the
- *  dispatch↔image import cycle a shared home dissolves).
+ *  sha256 — the ONE definition (two copies lived apart until 28/09/2026,
+ *  kept apart by an import cycle a shared home dissolves).
  *  NOT here: the reference the page renders (`lib/ir.ts#ImageRef`), nor
  *  who collects these (`extractor/image-collector.ts`).
- *  Called by: the app's dispatch and image reading (`src/readers/`),
- *  and every reader that returns images. */
+ *  Called by: every reader that returns images, and the consumers that
+ *  receive them. */
 
 export interface RawImage {
   sha256: string;

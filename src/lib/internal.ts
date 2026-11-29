@@ -8,11 +8,10 @@
  * already hands out, and the app's entry (`./base-first-party.ts`) is held load-free. What the readers need beyond
  * that loads the encoder (`node:zlib`), the digest (`node:crypto`) and the geometry: it goes here, and nowhere else.
  *
- * Decides: which names of the base a reader may take beyond the public ones; `src/app-library-surface.test.ts` pins
- * the list and refuses a name nobody takes.
+ * Decides: which names of the base a reader may take beyond the public ones.
  * NOT here: a name a public entry already exports (taken there), nor any logic — every name is re-exported from the
  * module that owns it.
- * Called by: the sources and tests of `packages/reader` and `packages/docs-scribe`.
+ * Called by: the sources and tests of `pdf-skryba` and `docs-scribe`.
  */
 
 export { concatBytes, u16be, u32be } from "../extractor/bytes";

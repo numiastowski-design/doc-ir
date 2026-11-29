@@ -4,9 +4,9 @@
  *  of being silently skipped by a hand-written walk (the `columns` drift of
  *  07/10/2026: three walks enumerated the containers and missed it).
  *  NOT here: what a walk does with a block (each caller), nor the renderer's
- *  own recursion, which writes markup per kind (`renderer/storage.ts`).
+ *  own recursion, which writes markup per kind (a consumer's renderer).
  *  Called by: `pipeline/collect-links.ts`, `pipeline/normalize-links.ts`,
- *  `pipeline/detect-language.ts`, `orchestrator/document-facts.ts`,
+ *  `pipeline/detect-language.ts`, the publishing app,
  *  `extractor/docx-reader/image-refs.ts`, `extractor/docx-reader/body.ts`, `lib/table-width-cap.ts`. */
 
 import type { Inline, IRBlock } from "./ir";

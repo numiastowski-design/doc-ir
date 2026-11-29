@@ -5,24 +5,21 @@
  *  TWO FAMILIES, AND ONLY ONE OF THEM HAS A VALUE HERE (09/11/2026)
  *  ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
  *  A ceiling shaped by the DESTINATION — the pages of a PDF, the slide tabs and the elements of a slide, the sheet
- *  tabs, the rows and columns of a sheet and of a table — is not the library's business: it is the size of one
- *  Confluence page, a product decision of Miksumia Publisher. Those seven live in the APP
- *  (`core/document-caps.ts#PRODUCT_READER_LIMITS`), which passes them as `limits` at the two call sites that read a
- *  document. Here they default to `NO_CAP`: **a reading given no `limits` withholds nothing**, and a consumer of the
- *  published library (`pdf-skryba`) sets its own, or none.
+ *  tabs, the rows and columns of a sheet and of a table — is not the library's business: it is the size of the page a
+ *  consumer publishes to, that consumer's product decision. A consumer passes its own as `limits` wherever it reads a
+ *  document. Here they default to `NO_CAP`: **a reading given no `limits` withholds nothing**, and each consumer sets
+ *  its own, or none.
  *  A bound that protects the READER keeps its value here, and is only lowerable: the byte ceiling of a payload, the
  *  chart bounds, and — in their own files — the zip, XML and PDF decoding budgets. A reader that reads without bounds
  *  is a bomb whatever its caller asked for, so those are never `NO_CAP`.
  *
  *  Decides: `NO_CAP` and the reader's own bounds below, how a notice names what a cap kept out, and `ReaderLimits`,
  *  the object a reading takes to set any cap (a field left out is `NO_CAP` for the seven, the bound below for the rest).
- *  NOT here: the seven product ceilings and `exceedsDocumentPageCap` (`core/document-caps.ts`), the limit of documents
- *  of a CONNECTION (`core/document-caps.ts#PAGE_COUNT_HARD_LIMIT`), the monthly scan quota (`core/ai-budget.ts`), the
- *  comb threshold of a PDF strip of boxes (`extractor/pdf-table-render.ts#COMB_MIN_COLUMNS`, a geometry heuristic that
- *  withholds nothing), nor what a refusal becomes (`orchestrator/doc-queue.ts`, `orchestrator/sync-plan.ts`).
+ *  NOT here: a consumer's product ceilings and quotas, the comb threshold of a PDF strip of boxes
+ *  (`extractor/pdf-table-render.ts#COMB_MIN_COLUMNS`, a geometry heuristic that withholds nothing), nor what a refusal
+ *  becomes for a consumer.
  *  Called by: `extractor/` (PDF, docx, pptx, xlsx and sheet readers), `pipeline/source-reading-{xlsx,pptx,gsheet,chart}.ts`,
- *  `pipeline/structure-conservation.ts`, `lib/table-width-cap.ts`, `adapters/conservation-log.ts`,
- *  `orchestrator/page-cap.ts` through its re-export, and `tools/bench/`. */
+ *  `pipeline/structure-conservation.ts`, `lib/table-width-cap.ts`, and the consumers that set caps. */
 
 import type { DocumentNotice } from "./reader-types";
 
@@ -30,20 +27,18 @@ import type { DocumentNotice } from "./reader-types";
  * NO_CAP — what a reading uses when its caller set no ceiling for one of the seven DESTINATION caps (the pages of a
  * PDF, the slide tabs, the elements of a slide, the sheet tabs, the rows and columns of a sheet and of a table).
  * **Nothing is withheld.** The library reads what the file holds; deciding that a document is too big for the page it
- * is going to is the caller's decision, and `core/document-caps.ts#PRODUCT_READER_LIMITS` is Miksumia Publisher's.
+ * is going to is the caller's decision.
  *
  * `Number.MAX_SAFE_INTEGER`, not `Infinity`, for the readers that consume these fields: every one only COMPARES
  * (`>`, `>=`), SLICES (`slice(0, n)`) or SUBTRACTS from a budget (`budget.left -= count`), none allocates in
  * proportion to a cap, and an integer stays an integer where a notice or a message would otherwise print
- * « Infinity » or carry `cap + 1` (reached only past the cap, so never). The same reasoning the app wrote for its own
- * lifted upload limits on 07/11/2026, now the library's default — which is why that object could be deleted.
+ * « Infinity » or carry `cap + 1` (reached only past the cap, so never).
  */
 export const NO_CAP = Number.MAX_SAFE_INTEGER;
 
-/** The ONE byte ceiling of a payload read or inflated for a document (08/10/2026): a direct download
- *  (`adapters/forge-drive.ts#BINARY_MAX_BYTES`), an export link (`EXPORT_LINK_MAX_BYTES`) and the images a docx, pptx or xlsx
- *  inflates (`extractor/ooxml/package.ts#IMAGE_MAX_TOTAL_BYTES`) derive from it. NOT derived: Google's own 10 MB
- *  HTML export limit and `SHEETS_META_MAX_BYTES`. */
+/** The ONE byte ceiling of a payload read or inflated for a document (08/10/2026): the images a docx, pptx or xlsx
+ *  inflates (`extractor/ooxml/package.ts#IMAGE_MAX_TOTAL_BYTES`) derive from it, and a consumer may derive its own
+ *  download ceilings from it. */
 export const MAX_PAYLOAD_BYTES = 50_000_000;
 
 /** How many sheet names a `workbook-cap` notice carries (`lib/reader-types.ts#DocumentNotice`):
@@ -130,7 +125,7 @@ export const MAX_CHART_CELLS = 200_000;
  *  hold. Excel's own limit is 255 series per chart; the repo's fixtures hold
  *  a handful. Checked BEFORE any series' array is built: 5 000 series of one
  *  point each (620 KB of XML) used to cost 13 s and 435 MB. Past it the whole
- *  chart is withheld (décision B). */
+ *  chart is withheld (decision B). */
 export const MAX_CHART_SERIES = 255;
 
 /** Starting value to calibrate: the largest chart-cache `idx` kept. The chart caches of the repo's fixtures count their points in the
@@ -141,9 +136,9 @@ export const MAX_CHART_POINTS = 10_000;
  *  deep; a cache of 2 000 levels built 4 002 000 cells. A ninth level withholds the chart whole. */
 export const MAX_CHART_LEVELS = 8;
 
-/** The limits a reading takes as a PARAMETER (docs/PLAN-BIBLIOTHEQUE.md §5, step 5): one optional object handed to a reader.
+/** The limits a reading takes as a PARAMETER: one optional object handed to a reader.
  *  **The seven destination caps are `NO_CAP` when left out** — a reading given no limits withholds nothing, and the caller
- *  that wants the size of a Confluence page asks for it (`core/document-caps.ts#PRODUCT_READER_LIMITS`). The other fields
+ *  that wants the size of its own page asks for it. The other fields
  *  default to the reader's own bound, the constant above that each one mirrors, and can only be lowered usefully.
  *  Read where the cap bites, always as `limits?.field ?? NO_CAP` or `?? BOUND`: never copied into a default object.
  *  Two readings of one document (the extraction and its independent conservation source) must be given the SAME limits, or they

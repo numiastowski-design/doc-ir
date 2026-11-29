@@ -2,9 +2,10 @@
  *  two page counts as structured fields, so no caller ever parses the message. A LEAF module: it imports nothing.
  *  Decides: which codes a reading may end with (the nine below, nothing else), and that a failure of a FOREIGN service the reading
  *  calls (the optional OCR) travels as `cause`, unread: the library does not interpret it, whoever called the reading may.
- *  NOT here: what a code means to the product (retry, dead letter, wording: `core/errors.ts`), nor the conversion to the app's
- *  `AppError` (`core/reader-bridge.ts`, which fails to compile if a code here is not an `ErrorCode` there).
- *  Called by: every reader that refuses a file (`extractor/`, `pipeline/source-reading-package.ts`), and `core/reader-bridge.ts`. */
+ *  NOT here: what a code means to a consumer (retry, dead letter, wording), nor the conversion to a consumer's own error
+ *  type (a consumer can make that conversion exhaustive over `ReaderErrorCode`, so a new code fails its compilation).
+ *  Called by: every reader that refuses a file (`extractor/`, `pipeline/source-reading-package.ts`), and the consumers that
+ *  catch it. */
 
 /** The closed list, in one array so a test reads the same words the type is made of. */
 export const READER_ERROR_CODES = [
@@ -28,7 +29,7 @@ export interface ReaderCountDetail {
   scannedPageCount?: number;
 }
 
-/** THE MARK EVERY COPY OF THE CLASS SHARES (step 8, lot 4, 20/11/2026; `corpus-local/decoupe/plan-etape-8.md` §8.1).
+/** THE MARK EVERY COPY OF THE CLASS SHARES (20/11/2026).
  *  `Symbol.for` returns the same symbol to every module of a process that asks for this key, so two installed copies of
  *  `doc-ir` — the day the two readers depend on two of its minors — still recognise each other's refusals. */
 const READER_ERROR_MARK: unique symbol = Symbol.for("doc-ir/ReaderError");

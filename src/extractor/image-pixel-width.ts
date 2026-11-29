@@ -1,11 +1,11 @@
 /** What an image file declares in its own header: the width, as a projection of `image-format.ts#imageHeader`.
  *  Also exports `isPng`, and re-exports `PNG_SIGNATURE` and `jpegHeader` from `image-format.ts` for its callers.
  *  NOT here: the published width itself, drawn width against native width
- *  against the 744-px cap (`renderer/storage.ts#publishedImageWidthPx`), nor
+ *  against a page's cap (the consumer's choice), nor
  *  the reduction that reads the header (`extractor/image-reduction.ts`).
  *  Called by: `extractor/docx-reader/index.ts`, `extractor/docx-reader/google-drawings.ts`, `extractor/pptx.ts`,
  *  `extractor/pdf-page-figures.ts`, `extractor/pptx-reader/picture.ts`, `extractor/image-reduction.ts`,
- *  `extractor/png.ts`, `extractor/png-decode.ts` and `adapters/google-slides.ts`. */
+ *  `extractor/png.ts`, `extractor/png-decode.ts`, and any consumer that sizes an image. */
 import { imageHeader, sniffImage } from "./image-format";
 
 /** The bytes start with the PNG signature. */
