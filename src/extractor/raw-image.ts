@@ -13,6 +13,6 @@ export interface RawImage {
   /** This image was FABRICATED by us from a geometry already measured in the
    *  document — a solid color fill, never a received illustration.
    *
-   *  No image goes to vision any more (17/09/2026); the flag only says the image is ours. */
+   *  No image is sent to be read (17/09/2026); the flag only says the image is ours. */
   selfDescribed?: true;
 }

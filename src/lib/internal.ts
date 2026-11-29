@@ -90,5 +90,5 @@ export type { PdfToolLabel } from "./reader-types";
 export { isSymbolFont, symbolFontText } from "./symbol-font";
 export { anchorsOf, hasContent, rowsBelow, spanOf, tableGridWidth, withoutEmptyTableParts } from "./table-empty-parts";
 export { tableExceedsCaps, withholdOversizedTables } from "./table-width-cap";
-export type { BinaryRef } from "./vision-port";
+export type { BinaryRef } from "./page-text-reader";
 export { detectLanguageFromSample } from "../pipeline/detect-language";

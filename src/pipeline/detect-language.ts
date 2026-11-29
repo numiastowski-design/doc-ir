@@ -88,7 +88,7 @@ function collectProse(blocks: readonly IRBlock[], out: string[]): void {
       case "columns":
       case "tabs":
       case "toc":
-      case "image": // no text of its own (no image goes to vision)
+      case "image": // no text of its own (no image is sent to be read)
         break;
       case "table":
       case "equation":
