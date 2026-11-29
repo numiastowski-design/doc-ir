@@ -6,7 +6,7 @@
  */
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { ChartBarDirection, ChartDrawing, ChartPlot } from "./ir";
+import type { ChartBarDirection, ChartDrawing, ChartPlot, IRBlock, ImageRef } from "./ir";
 
 /** The part of a drawing that names how it is drawn, union member by union member. */
 type DrawingKind<D> = D extends unknown ? Omit<D, "values" | "categoriesReversed"> : never;
@@ -34,5 +34,17 @@ describe("ChartDrawing speaks ECMA-376 Part 1 §21.2", () => {
     // @ts-expect-error a bar chart names its direction
     const bar: ChartDrawing = { plot: "bar", grouping: "clustered", values: [] };
     expect([pie, bar]).toHaveLength(2);
+  });
+});
+
+describe("blocks hold document facts only", () => {
+  it("a columns block holds its cells and nothing that names a rendering", () => {
+    expectTypeOf<Extract<IRBlock, { kind: "columns" }>>().toEqualTypeOf<{ kind: "columns"; cells: IRBlock[][] }>();
+    expect(true).toBe(true);
+  });
+
+  it("an image reference names no storage", () => {
+    expectTypeOf<ImageRef>().not.toHaveProperty("payloadRef");
+    expect(true).toBe(true);
   });
 });

@@ -58,7 +58,7 @@ export {
 export { collapseBlanks } from "./blanks";
 export { byCodeUnit } from "./code-unit-order";
 export { sha256Hex } from "./digest";
-export { DIAGRAM_TEXT_SEPARATOR, INTERNAL_HREF_FORM, diagramParagraphs, emptyTabBlocks, joinedInlines } from "./ir";
+export { DIAGRAM_TEXT_SEPARATOR, RESERVED_HREF_FORM, diagramParagraphs, emptyTabBlocks, joinedInlines } from "./ir";
 export type {
   BlockAlign,
   ChartAxis,

@@ -20,7 +20,7 @@ export { byCodeUnit } from "./code-unit-order";
 export { sha256Hex } from "./digest";
 export { mapInlines, walkBlocks, walkInlines } from "./ir-walk";
 export { DIAGRAM_TEXT_SEPARATOR, diagramParagraphs } from "./ir";
-export type { BlockAlign, ColumnsLayout, DiagramTextSection } from "./ir";
+export type { BlockAlign, DiagramTextSection } from "./ir";
 export { READER_ERROR_CODES } from "./reader-error";
 export { MAX_NOTICE_PAGE_RANGES } from "./reader-limits";
 export type { PdfToolLabel } from "./reader-types";

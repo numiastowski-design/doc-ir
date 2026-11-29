@@ -1,9 +1,10 @@
 /** The intermediate document every format is turned into and everything
- *  downstream reads: blocks, inline marks, tables and image references.
- *  NOT here: how each format produces it (`extractor/**`), what a model may do
- *  to it, nor how a consumer renders it as a page.
- *  Called by: every extractor, the pipeline modules, `lib/vision-port.ts`, and
- *  the consumers that render or inspect a read document. */
+ *  downstream reads: blocks, inline marks, tables and image references. Each
+ *  field states a fact of the source document, never how a consumer shows it.
+ *  NOT here: how each format produces it (the readers), nor how a consumer
+ *  renders it.
+ *  Called by: every reader, the pipeline modules, and the consumers that
+ *  render or inspect a read document. */
 
 /**
  * IRDoc — the common intermediate document, the contract between the readers and their consumers.
@@ -18,13 +19,6 @@ export interface ImageRef {
    *  bytes (extractor/pptx.ts#GoogleImage; review of 25/09/2026, finding 7).
    *  A consumer that names a stored image after it uses this whole string. */
   sha256: string;
-  /**
-   * Storage reference of the bytes, `kvs:<key>` or `obj:<key>`. Absent right after
-   * extraction: the extractor is pure and never writes to storage — raw bytes
-   * travel alongside the IRDoc, keyed by sha256, until a consumer persists them
-   * and fills this in. A renderer that names images after the sha256 never needs it.
-   */
-  payloadRef?: string;
   mimeType: string;
   /** Original file name inside the source archive, when known. */
   sourceName?: string;
@@ -32,27 +26,13 @@ export interface ImageRef {
    *  when the source states it — the PDF path, and a .docx or Google Doc's
    *  `wp:extent` (`extractor/docx-reader/objects.ts`). Not the width of the
    *  file in pixels: a 1 353-px banner is drawn 487 pt wide (fixture 24).
-   *  Absent: the renderer writes no width at all, never an invented one. */
+   *  Absent: the source states no drawn width. */
   widthPt?: number;
   /** The file's OWN width in pixels, as its header declares it (PNG, JPEG,
-   *  GIF; `extractor/image-pixel-width.ts`). The page never draws an image
-   *  wider than this: an upscaled screenshot is blurry (G2
-   *  24/09/2026). Absent (another format, or no drawn width to limit): the
-   *  drawn width alone decides, as before. */
+   *  GIF; `extractor/image-pixel-width.ts`): drawn wider than this, the
+   *  picture is upscaled. Absent: another format, or no drawn width beside it. */
   pixelWidth?: number;
 }
-
-/** The Confluence section types a `columns` block can be written as (`ac:type`). Absent: the type is deduced from
- *  the NUMBER of cells, and it must match it — a `three_equal` holding four cells is degraded by Confluence into a
- *  `legacy-content` extension (measured by the publishing app, 04/11/2026). */
-export type ColumnsLayout =
-  | "two_equal"
-  | "three_equal"
-  | "four_equal"
-  | "five_equal"
-  | "two_left_sidebar"
-  | "two_right_sidebar"
-  | "three_with_sidebars";
 
 /** The role of a chart axis, not a screen direction: `x` the category axis (horizontal bars lay it vertically), `y` a value axis, `z` a series (depth) axis. */
 export type ChartAxis = "x" | "y" | "z";
@@ -90,26 +70,22 @@ export type ChartDrawing = ChartDrawingKind & {
 
 /** Tabular data extracted from a native chart or a sheet. */
 export interface TableData {
-  /** Optional column headers (first row of the rendered table). */
+  /** Optional column headers (the table's first row). */
   headers?: string[];
   rows: string[][];
 }
 
-/** `sup` / `sub`: superscript and subscript (24/09/2026, Google Doc lot) —
- *  a consumer writes them as HTML `<sup>` / `<sub>`.
+/** `sup` / `sub`: superscript and subscript (24/09/2026, Google Doc lot).
  *  Produced by the Google Doc dialect only, so far. */
 export type InlineMark = "strong" | "em" | "underline" | "strike" | "sup" | "sub";
 
-/** OUR internal href forms — `drive:<id>` (minted by
- *  `pipeline/normalize-links.ts` from an http Drive URL) and `#<name>` (an
- *  anchor a reader minted itself). A reader must never take either from a
- *  FILE's own declared target: a file spelling one would reach the
- *  renderer's internal handling with a provenance it never had. A rule of
- *  PROVENANCE — the scheme guard is the renderer's
- *  (`lib/link-schemes.ts#PUBLISHED_SCHEME`, arbitrage of 28/09/2026). */
-export const INTERNAL_HREF_FORM = /^(?:drive:|#)/i;
+/** The one href form the library mints itself: `#<name>`, a link to the anchor `<name>` a reader wrote into the same
+ *  document (`Inline.anchor`). A reader never takes it from a FILE's own declared target: a file spelling one would pass
+ *  for a link the reader minted, a provenance it never had. A consumer that rewrites hrefs into forms of its own does so
+ *  after reading, and guards those forms itself. */
+export const RESERVED_HREF_FORM = /^#/;
 
-/** The blocks of a tab with nothing to show: one empty paragraph, as the editor writes one in an empty tab (page 50429973).
+/** The blocks of a tab with nothing to show: one empty paragraph, so that no tab is without a block.
  *  A fresh array per call, so no two tabs share a list a later step could edit. */
 export const emptyTabBlocks = (): IRBlock[] => [{ kind: "paragraph", inlines: [] }];
 
@@ -131,8 +107,7 @@ export const joinedInlines = (pieces: readonly Inline[][], separator: string): I
   pieces.filter((p) => p.length > 0).flatMap((p, i) => (i === 0 ? p : [{ text: separator }, ...p]));
 
 export interface Inline {
-  /** The text of this fragment. Always required, even when it carries an image: search, the alt text and any consumer
-   *  that cannot render an image read it. */
+  /** The text of this fragment. Always required, even when it carries an image: it is then that image's alt text. */
   text: string;
   marks?: InlineMark[];
   /** The colour of the TEXT, exactly as the FILE states it: a `#rrggbb`, or a colour keyword the file names
@@ -141,35 +116,32 @@ export interface Inline {
   color?: string;
   /** The colour BEHIND the text (`w:highlight`, or the shading fill the file gives), under the same rule as `color`. */
   background?: string;
-  /** External href, or internal link target as `drive:<sourceFileId>` (rewritten by renderer),
-   *  or `#<name>`: a link to the anchor `<name>` of this same page (see `anchor`). */
+  /** An external href as the file declares it, or `#<name>` (`RESERVED_HREF_FORM`): a link to the anchor `<name>` of this
+   *  same document (see `anchor`). */
   href?: string;
-  /** This inline IS an anchor target named `<name>`, with empty `text`: the
-   *  renderer writes an anchor in its place, the target of
+  /** This inline IS an anchor target named `<name>`, with empty `text`: the target of
    *  `#<name>` links (docx bookmarks, checkpoint A). Only anchors some link
    *  targets are written. */
   anchor?: string;
   /** An image inside the line of text, where an `image` block would take a line of its own and break the sentence (a
-   *  legend whose key is a coloured disc holding a digit). The renderer puts the image in place of `text`, which
-   *  becomes its alt text: otherwise the digit would show twice. */
+   *  legend whose key is a coloured disc holding a digit). `text` is the image's alt text: it stands for the image,
+   *  it is not a second copy of what the image shows. */
   image?: ImageRef;
 }
 
-/** A paragraph's alignment, when its source DECLARES one the page keeps
- *  (checkpoint A, 24/09/2026): center and right; left is a page's
+/** A paragraph's alignment, when its source DECLARES one
+ *  (checkpoint A, 24/09/2026): center and right; left is the
  *  default and is never written. Written only by
  *  formats that declare it (docx `w:jc`) — never inferred from a PDF's
- *  geometry. Absent: the renderer writes nothing. */
+ *  geometry. Absent: the source declares none, or left. */
 export type BlockAlign = "right" | "center";
 
 export type IRBlock =
   | { kind: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; inlines: Inline[]; align?: BlockAlign }
-  /** `size: "small"`: a paragraph smaller than the body of its page (notes of a PDF column; 05/11/2026). A consumer
-   *  writes its own small-text form. */
+  /** `size: "small"`: a paragraph smaller than the body of its page (notes of a PDF column; 05/11/2026). */
   | { kind: "paragraph"; inlines: Inline[]; align?: BlockAlign; size?: "small" }
   /** `start`: only meaningful for `ordered` — an explicit restart point (docx
-   *  `<w:numPr>` renumbering, HTML `<ol start="N">`), confirmed live
-   *  (04/09/2026) to render correctly as standard HTML `<ol start>`.
+   *  `<w:numPr>` renumbering, HTML `<ol start="N">`).
    *  Omitted means "start at 1", never written as `1` itself. */
   | { kind: "list"; ordered: boolean; items: IRBlock[][]; start?: number }
   | {
@@ -178,21 +150,18 @@ export type IRBlock =
        *  its columns with its caption — 05/11/2026). */
       width?: "image";
       /** `true`: a one-cell table born from a closed rectangle DRAWN around a block of a PDF column (the boxed masthead of a
-       *  bulletin; `extractor/pdf-framed-blocks.ts`, 06/11/2026). THE ONLY table a renderer is meant to keep nested
-       *  inside a cell: the publishing app flattens every other nested table so the page stays searchable (decision of
-       *  29/09/2026, which the .docx readers rely on). Written by the PDF reader only, under its `framed` option, which
-       *  is off by default. */
+       *  bulletin; `extractor/pdf-framed-blocks.ts`, 06/11/2026): a frame the document draws, where any other table nested
+       *  in a cell is a grid of data. Written by the PDF reader only, under its `framed` option, which is off by
+       *  default. */
       framed?: true;
       rows: {
         cells: { blocks: IRBlock[]; colspan?: number; rowspan?: number; header?: boolean }[];
       }[];
-      /** Relative column widths, one per column of the grid. Only the proportions count; the renderer turns them into
-       *  the page's unit. Without them the page shares the width about equally, and a wide column of prose folds to
-       *  one word per line. Optional: a reader that measures no geometry writes none. */
+      /** Relative column widths, one per column of the grid. Only the proportions count. Optional: a reader that
+       *  measures no geometry writes none. */
       columnWidths?: number[];
     }
-  /** `alt` is the source document's own alt text, published with the picture. (A `vision` text, read by AI from the picture and
-   *  published in a collapsed block, was removed on 19/10/2026: no producer since 17/09/2026, collapsed blocks dropped everywhere.) */
+  /** `alt` is the source document's own alt text for the picture. */
   | { kind: "image"; ref: ImageRef; alt?: string }
   | {
       kind: "chart";
@@ -200,8 +169,8 @@ export type IRBlock =
       data: TableData;
       title?: string;
       /** Set by the chart reader when a drawing states this chart faithfully (`ChartDrawing`). */ drawing?: ChartDrawing;
-      /** Axis titles NOT carried by the table's top-left cell, in document order: a consumer publishes each as a labelled line under the
-       *  table; `x` the category axis (or a scatter's horizontal value axis), `y` a value axis, `z` a series (depth) axis. */ axisTitles?: {
+      /** Axis titles NOT carried by the table's top-left cell, in document order:
+       *  `x` the category axis (or a scatter's horizontal value axis), `y` a value axis, `z` a series (depth) axis. */ axisTitles?: {
         axis: ChartAxis;
         text: string;
       }[];
@@ -215,32 +184,29 @@ export type IRBlock =
    * and reads each cell with a row and column context that does not exist here. A bordered table would not be wrong on the CONTENT, it
    * would be wrong on the NATURE, and silently so.
    *
-   * The publishing app writes it as a layout section only for a TOP-LEVEL block, since its page format allows a layout at the top level
-   * alone. Below the top level (a cell, a list item, a note, a section) a consumer flattens the cells, cell after cell.
+   * The cells hold every fact a layout needs: how many there are, and which one holds only a picture (a sidebar). A consumer that
+   * lays them out deduces its layout from them; one that cannot (below the top level of its page, say) reads them cell after cell.
    */
-  | { kind: "columns"; cells: IRBlock[][]; layout?: ColumnsLayout }
+  | { kind: "columns"; cells: IRBlock[][] }
   | { kind: "equation"; image?: ImageRef; text: string }
   /** The source's table of contents, as a place and nothing more: its entries
-   *  and page numbers are the source's rendering of its own headings, and the
-   *  page rebuilds them from ITS headings (written by the docx reader,
-   *  `extractor/docx-reader/`). */
+   *  and page numbers are the source's rendering of its own headings, which
+   *  the IR already holds (written by the docx reader, `extractor/docx-reader/`). */
   | { kind: "toc" }
-  /** A titled part of the page (workbook tab). */
+  /** A titled part of the document (workbook sheet). */
   | { kind: "section"; title?: string; blocks: IRBlock[] }
-  /** Tabs of the page, one per slide of a presentation (25/09/2026:
-   *  a slide is a tab of the page). `title`
+  /** The document's slides or pages, one tab each (25/09/2026). `title`
    *  is the tab's label; `blocks` its content, heading included. */
   | { kind: "tabs"; tabs: IRTab[] }
-  /** The text of the slides drawn as our SVG. NOT published (19/10/2026: no collapsed block
-   *  on a page any more): it feeds the conservation control, which EXCUSES these words (a diagram is published as a drawing only
-   *  22/10/2026: its drawn words are not lost), and the language detection. One SECTION per diagram slide: its
+  /** The text of the slides a reader draws as a picture. Not body text: it feeds the conservation control, which EXCUSES these
+   *  words (they are drawn, not lost), and the language detection. One SECTION per diagram slide: its
    *  `label` (« Slide N », a page label: `lib/page-labels.ts`), then its
    *  text as ONE paragraph — or one per chain of relations when the slide's
    *  connectors give an order (`breaks`) — each element's text joined by « · »
-   *  (decision (5 ter), 25/09/2026). ONE block for the whole deck, at page
+   *  (decision (5 ter), 25/09/2026). ONE block for the whole deck, at document
    *  level after the tabs (29/09/2026; option A of 27/09 already
    *  put them there, one per slide). A section without a
-   *  label only lives inside a tab, before the extractor gathers them. */
+   *  label only lives inside a tab, before the reader gathers them. */
   | { kind: "diagramText"; sections: DiagramTextSection[] };
 
 /** A table block of the IR (06/11/2026: named for the column-table test and the readers of one-row column bands). */
@@ -255,24 +221,23 @@ export type IRTable = Extract<IRBlock, { kind: "table" }>;
  *  inlines (links, language, translation) is unchanged. */
 export interface DiagramTextSection {
   label?: string;
-  /** The slide the section comes from: when present the renderer labels it from the number in the page language, `label`
+  /** The slide the section comes from: when present, the label can be written from the number in any language, `label`
    *  being the fallback (08/10/2026). */
   slideNumber?: number;
   inlines: Inline[];
   breaks?: number[];
   /** A SmartArt's outline: the level of each paragraph in the model's tree (`extractor/smartart.ts#readDataModelPieces`), one
-   *  per paragraph `breaks` cuts, 0 for the first level. ITS PRESENCE IS WHAT PUBLISHES THE SECTION, as the nested bullet
-   *  list Word stores behind the picture; a slide's section carries none and stays off the page. All zeros when the model is not a
+   *  per paragraph `breaks` cuts, 0 for the first level. ITS PRESENCE MAKES THE SECTION BODY TEXT, the nested bullet
+   *  list Word stores behind the picture; a slide's section carries none. All zeros when the model is not a
    *  tree: a flat list invents no structure. */
   levels?: number[];
   /** The words of a SmartArt's data model that its picture does not carry (`extractor/smartart-drawing.ts#findUndrawnWords`): a shape the
    *  drawer leaves out, a drawing kept out, a model richer than the saved drawing. The control counts them `smartart-not-drawn`, whereas
    *  the other words of the section are excused. Words as `lib/words.ts#wordsOf` cuts them. A SmartArt with NO drawing lists all its model
-   *  words here (they are nowhere on the page, decided 22/10/2026). */
+   *  words here (they are nowhere in the picture, decided 22/10/2026). */
   undrawn?: string[];
   /** The arrows of a diagram whose order we cannot give (hubs: a shape with
-   *  several incoming arrows), one per target, published after the
-   *  paragraphs as « target ← source, source » (by a consumer). Names only (a shape's first line, plain
+   *  several incoming arrows), one per target. Names only (a shape's first line, plain
    *  text): every word of the diagram is already in `inlines`, so a walk over
    *  the inlines (links, language) misses nothing. Decision,
    *  02/10/2026. */
@@ -286,14 +251,14 @@ export interface DiagramRelation {
 }
 
 /** One tab. A presentation's tab carries `slideNumber`, a PDF's tab `pageNumber`; never both. With either, `title` is only the
- *  extraction-time fallback: the renderer writes the label from the rank. */
+ *  extraction-time fallback: the label can be written from the rank. */
 export type IRTab = {
   title: string;
   blocks: IRBlock[];
 } & (
   | {
-      /** A presentation's slide number (rank among the published slides). When present the renderer writes the label in the
-       *  PAGE language from it (`slideTabTitle`) and `title` is only the extraction-time fallback (08/10/2026). */
+      /** A presentation's slide number (rank among the published slides). When present the label can be written in any
+       *  language from it (`slideTabTitle`) and `title` is only the extraction-time fallback (08/10/2026). */
       slideNumber?: number;
       pageNumber?: never;
     }
@@ -305,7 +270,7 @@ export type IRTab = {
 );
 
 export interface IRDoc {
-  /** BCP-47, detected programmatically (no AI). */
+  /** The document's main language as a BCP 47 tag (RFC 5646), detected from its words. */
   lang?: string;
   blocks: IRBlock[];
 }
