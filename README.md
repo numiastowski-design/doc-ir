@@ -18,8 +18,11 @@ exports. Both hand back the same representation, defined here.
 
 ## Install
 
-To be completed at step 4 of the release plan (the package is not published yet; the supported
-Node.js versions are announced with its first version).
+```sh
+npm install doc-ir
+```
+
+ES modules only, for Node.js 20 or later; the types ship with the package.
 
 ## A minimal example
 
@@ -52,8 +55,7 @@ Five entries. Two are a public promise; three exist for named callers and promis
 A public entry holds only names that a reader already hands to its own callers: this package
 adds no promise of its own, it is where those names are defined.
 
-The complete list of names of each entry is to be completed at step 4 of the release plan, from the
-built package.
+The table names every value a public entry exports; the types come with the package's declarations.
 
 ### Entries that are not a public API
 
@@ -69,7 +71,7 @@ included — raises the minor version**, and a patch never breaks anything. The 
 on `doc-ir` with a caret range, so in `0.x` they only ever receive patches; after a new minor,
 both readers are released the same day on the new range.
 
-Each release is described in `CHANGELOG.md` (to be completed at step 4 of the release plan).
+Each release is described in `CHANGELOG.md`, shipped in the package.
 
 ## Prior work
 
