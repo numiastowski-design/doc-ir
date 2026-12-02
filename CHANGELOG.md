@@ -6,6 +6,19 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.4.1] - 2026-12-02
+
+Documentation only: no change to the code or the published surface.
+
+### Fixed
+
+- README: the install section is written (the package is on npm since 0.1.0, ES modules, Node.js 20 or later), and
+  three sentences that still said « to be completed » are replaced by what is true.
+
+### Added
+
+- A repository test that type-checks the README's code example against the public entries and runs it.
+
 ## [0.4.0] - 2026-11-29
 
 The published types state facts of the document, in the words of the norms the formats follow, and name no
