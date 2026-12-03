@@ -41,4 +41,3 @@ export type {
   Respacing,
   SourceWordLink,
 } from "../pipeline/text-conservation";
-export type { PageText, PageTextReader } from "./page-text-reader";

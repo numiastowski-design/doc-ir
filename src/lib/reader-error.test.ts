@@ -14,17 +14,17 @@ describe("ReaderError", () => {
   it("carries the two page counts of a PDF refusal only when they are given (an absent count reads undefined)", () => {
     const bare = new ReaderError("UNKNOWN", "x");
     expect([bare.pageCount, bare.scannedPageCount]).toEqual([undefined, undefined]);
-    const withCounts = new ReaderError("SCANNED_PDF_NEEDS_AI_OCR", "x", { pageCount: 12, scannedPageCount: 12 });
+    const withCounts = new ReaderError("SCANNED_PDF", "x", { pageCount: 12, scannedPageCount: 12 });
     expect([withCounts.pageCount, withCounts.scannedPageCount]).toEqual([12, 12]);
     const partial = new ReaderError("DOCUMENT_TOO_MANY_PAGES", "x", { pageCount: 40 });
     expect([partial.pageCount, partial.scannedPageCount]).toEqual([40, undefined]);
   });
 
-  it("keeps what a foreign service threw as `cause`, never in the message", () => {
+  it("keeps what an underlying failure threw as `cause`, never in the message", () => {
     const upstream = new Error("secret client text");
-    const error = new ReaderError("UNKNOWN", "the AI reading failed", { pageCount: 1 }, { cause: upstream });
+    const error = new ReaderError("UNKNOWN", "the reading failed", { pageCount: 1 }, { cause: upstream });
     expect(error.cause).toBe(upstream);
-    expect(error.message).toBe("the AI reading failed");
+    expect(error.message).toBe("the reading failed");
     expect(new ReaderError("UNKNOWN", "x").cause).toBeUndefined();
   });
 
@@ -51,5 +51,11 @@ describe("ReaderError", () => {
     expect(new Set(codes).size).toBe(codes.length);
     expect(codes).toContain("EXTRACT_FAILED");
     expect(codes).toContain("UNKNOWN");
+  });
+
+  // 03/12/2026: no AI in the reading libraries. A reader says what it sees (a scan), never what should read it.
+  it("names no AI: a scan is refused as SCANNED_PDF, and no code is about a model's confidence", () => {
+    expect(READER_ERROR_CODES).toContain("SCANNED_PDF");
+    expect(READER_ERROR_CODES.filter((code) => /(^|_)(AI|OCR|CONFIDENCE)(_|$)/.test(code))).toEqual([]);
   });
 });

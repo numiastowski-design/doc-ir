@@ -27,4 +27,4 @@ export type { PdfToolLabel } from "./reader-types";
 export { symbolFontText } from "./symbol-font";
 export { withoutEmptyTableParts } from "./table-empty-parts";
 export { letterCounts } from "../pipeline/text-conservation";
-export type { BinaryRef } from "./page-text-reader";
+export type { BinaryRef } from "./binary-ref";

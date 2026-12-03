@@ -1,7 +1,7 @@
 /** The ONE failure the reading library throws: a code from a closed list, a message composed by us, and — for a PDF refusal — the
  *  two page counts as structured fields, so no caller ever parses the message. A LEAF module: it imports nothing.
- *  Decides: which codes a reading may end with (the nine below, nothing else), and that a failure of a FOREIGN service the reading
- *  calls (the optional OCR) travels as `cause`, unread: the library does not interpret it, whoever called the reading may.
+ *  Decides: which codes a reading may end with (the eight below, nothing else), and that an underlying failure travels as
+ *  `cause`, unread: the library does not interpret it, whoever called the reading may.
  *  NOT here: what a code means to a consumer (retry, dead letter, wording), nor the conversion to a consumer's own error
  *  type (a consumer can make that conversion exhaustive over `ReaderErrorCode`, so a new code fails its compilation).
  *  Called by: every reader that refuses a file (`extractor/`, `pipeline/source-reading-package.ts`), and the consumers that
@@ -14,8 +14,7 @@ export const READER_ERROR_CODES = [
   "UNSUPPORTED_TYPE",
   "DOCUMENT_PASSWORD_PROTECTED",
   "DOCUMENT_TOO_MANY_PAGES",
-  "SCANNED_PDF_NEEDS_AI_OCR",
-  "OCR_LOW_CONFIDENCE",
+  "SCANNED_PDF",
   "NO_PUBLISHABLE_SHEET",
   "UNKNOWN",
 ] as const;
@@ -57,7 +56,7 @@ export class ReaderError extends Error {
     return true;
   }
 
-  /** `options.cause`: what a foreign service threw (the library's `UNKNOWN` « the AI reading failed »). Never part of the message. */
+  /** `options.cause`: what an underlying failure threw. Never part of the message. */
   constructor(
     public readonly code: ReaderErrorCode,
     message: string,

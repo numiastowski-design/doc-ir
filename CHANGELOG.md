@@ -6,6 +6,17 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [Unreleased]
+
+### Removed
+
+- `PageTextReader` and `PageText` (the scanned-page port) and the code `OCR_LOW_CONFIDENCE`: no reading library
+  of this family reads with an AI any more; the port lives with the library that does (`pdf-vizyr`). `BinaryRef` stays.
+
+### Changed
+
+- `SCANNED_PDF_NEEDS_AI_OCR` is renamed `SCANNED_PDF`: a reader says what it sees, a scan, never what should read it.
+
 ## [0.4.1] - 2026-12-02
 
 Documentation only: no change to the code or the published surface.

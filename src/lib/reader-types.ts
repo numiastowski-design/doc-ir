@@ -135,8 +135,8 @@ export type DocumentNotice =
   /** `extractor/pdf.ts` (16/11/2026): pages whose glyphs could not be built, published WITHOUT their text (their pictures
    *  alone, or empty) — or, for the reason `font` (17/11/2026), pages missing the words of one font only. One entry per `reason`, CLASSIFIED from the error and the error dropped (`PdfTextUnreadReason`).
    *  `pages`: counted from 1, inclusive, folded into ranges in page order, at most `MAX_NOTICE_PAGE_RANGES` of them;
-   *  `more` counts the pages the kept ranges leave out; `count` is every page of this reason. Pages the AI reading
-   *  replaced are not in it. */
+   *  `more` counts the pages the kept ranges leave out; `count` is every page of this reason. Pages whose reading
+   *  the caller replaced are not in it. */
   | {
       kind: "pdf-text-unread";
       reason: PdfTextUnreadReason;
