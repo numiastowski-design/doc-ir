@@ -88,6 +88,7 @@ export {
 } from "./reader-limits";
 export type { PdfToolLabel } from "./reader-types";
 export { isSymbolFont, symbolFontText } from "./symbol-font";
+export { isWingdingsFont, wingdingsFontText } from "./wingdings-font";
 export { anchorsOf, hasContent, rowsBelow, spanOf, tableGridWidth, withoutEmptyTableParts } from "./table-empty-parts";
 export { tableExceedsCaps, withholdOversizedTables } from "./table-width-cap";
 export type { BinaryRef } from "./binary-ref";
