@@ -6,6 +6,14 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.6.0] - 2026-12-12
+
+### Added
+
+- `isWingdingsFont` and `wingdingsFontText` (`doc-ir/internal`): a glyph written in the Wingdings font becomes the
+  character it draws, by the mapping of ISO/IEC JTC1/SC2/WG2 N4384 (221 codes). Word writes its ■ and ● bullets in
+  Wingdings as the codes of « n » and « l »; a reader that trusts the code published those letters.
+
 ## [0.5.0] - 2026-12-03
 
 ### Removed
