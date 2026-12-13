@@ -6,6 +6,13 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.7.0] - 2026-12-13
+
+### Added
+
+- `keepsBlankColumns` on a `table` block: its empty columns are its point (the blank answers of a fill-in form) and
+  `withoutEmptyTableParts` keeps them; every other table still loses its empty columns.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

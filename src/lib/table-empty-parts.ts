@@ -1,5 +1,5 @@
 /** A table without its empty columns and its empty header row (08/10/2026): none is published, in any format, as the
- *  PDF reader already does. A column is EMPTY when no cell ANCHORED in it (the column a merged cell starts in) holds text beyond
+ *  PDF reader already does; except the blank columns of a table that declares `keepsBlankColumns` (13/12/2026). A column is EMPTY when no cell ANCHORED in it (the column a merged cell starts in) holds text beyond
  *  blanks, an image, an anchor or any other published block. A merged cell loses one span per removed column it covers; an empty
  *  one covering only removed columns goes. The relative widths of a removed column go with it. An all-empty header row is left
  *  out and the row after it keeps its own kind. Cost O(rows x grid width + cells), whatever the spans
@@ -105,7 +105,8 @@ export const withoutEmptyTableParts = (table: TableBlock): TableBlock | null => 
   const keptBefore: number[] = []; // keptBefore[column] = kept columns among 0..column-1
   for (let column = 0; column <= gridWidth; column++)
     keptBefore.push(column === 0 ? 0 : keptBefore[column - 1]! + (filled.has(column - 1) ? 1 : 0));
-  const removedAny = filled.size < gridWidth;
+  // A table that declares its blank columns (a fill-in form's fields) keeps every column.
+  const removedAny = table.keepsBlankColumns !== true && filled.size < gridWidth;
 
   const narrowed: Row[] = table.rows.map((row, rowIndex) => ({
     ...row,

@@ -154,6 +154,9 @@ export type IRBlock =
        *  in a cell is a grid of data. Written by the PDF reader only, under its `framed` option, which is off by
        *  default. */
       framed?: true;
+      /** `true`: the empty columns are the table's point (the blank answers of a fill-in form, 13/12/2026), and stay
+       *  published; every other table loses its empty columns (`withoutEmptyTableParts`). */
+      keepsBlankColumns?: true;
       rows: {
         cells: { blocks: IRBlock[]; colspan?: number; rowspan?: number; header?: boolean }[];
       }[];
