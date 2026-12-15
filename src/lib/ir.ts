@@ -129,11 +129,9 @@ export interface Inline {
   image?: ImageRef;
 }
 
-/** A paragraph's alignment, when its source DECLARES one
- *  (checkpoint A, 24/09/2026): center and right; left is the
- *  default and is never written. Written only by
- *  formats that declare it (docx `w:jc`) — never inferred from a PDF's
- *  geometry. Absent: the source declares none, or left. */
+/** A paragraph's alignment: center and right; left is the default and is never written. Written by formats that
+ *  declare it (docx `w:jc`), and by a PDF reader that MEASURES it on the page (15/12/2026; before, never inferred
+ *  from geometry). Absent: the source shows none, left, or the reader abstained. */
 export type BlockAlign = "right" | "center";
 
 export type IRBlock =
