@@ -139,6 +139,20 @@ describe("textConservation — what the page side does not count", () => {
     const v = check(lines("1. Premier point", "2. Second point"), published);
     expect(v.decision).toBe("ok");
   });
+
+  it("a drawn number glued to its item's first word by the source reading is that number and that word", () => {
+    // 15/12/2026, booklet 26 p9: the marker « 1. » ends 0.1 em before its hanging text, so the source reads
+    // « 1.Confirmer »; the page draws « 1 » in front of the item and stores « Confirmer ». Failure value: « lost ».
+    const published: PublishedPage = { blocks: ["Confirmer son souhait", "Vous recevrez"], extras: ["1", "2"] };
+    const v = check(lines("1.Confirmer son souhait", "2.Vous recevrez"), published);
+    expect(v).toMatchObject({ decision: "ok", lostLetters: 0, gluedWords: 0 });
+  });
+
+  it("the drawn number explains a glued word only once, and only with a page word left over", () => {
+    // One drawn « 1 » for two glued source words: the second stays unexplained. Failure value: « ok ».
+    const published: PublishedPage = { blocks: ["Confirmer", "Vous"], extras: ["1"] };
+    expect(check(lines("1.Confirmer", "1.Vous"), published).decision).not.toBe("ok");
+  });
 });
 
 describe("textConservation — what counts as a correct join", () => {

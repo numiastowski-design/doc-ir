@@ -383,13 +383,48 @@ const tile = (src: readonly string[], ren: readonly string[]): { srcTo: Int32Arr
 
 /** A multiset of keys that absorbs leftover source words, in source order.
  *  Known limit: it is unpositioned, so a dropped standalone number equal to a number the page draws for an ordered list is not seen by this guard. */
-const absorb = (leftover: number[], words: readonly SourceWord[], texts: readonly string[]): number[] => {
+const absorb = (leftover: number[], words: readonly SourceWord[], texts: readonly string[]): number[] =>
+  absorbFrom(leftover, words, keyBag(texts));
+
+const keyBag = (texts: readonly string[]): Map<string, number> => {
   const bag = new Map<string, number>();
   for (const t of texts) for (const key of wordKeysOf(t)) bag.set(key, (bag.get(key) ?? 0) + 1);
-  return leftover.filter((i) => {
+  return bag;
+};
+
+/** `absorb` on a bag the caller keeps: what it does not take stays in `bag` for the next step. */
+const absorbFrom = (leftover: number[], words: readonly SourceWord[], bag: Map<string, number>): number[] =>
+  leftover.filter((i) => {
     const n = bag.get(words[i]!.key) ?? 0;
     if (n === 0) return true;
     bag.set(words[i]!.key, n - 1);
+    return false;
+  });
+
+/** THE DRAWN NUMBER GLUED TO ITS ITEM (15/12/2026, booklet 26 p9). A source reading may glue a list marker to its
+ *  hanging text (« 1.Confirmer »: the marker ends 0.1 em before the text) while the page draws the number in front of
+ *  the item and stores only « Confirmer ». A leftover source word whose key is a drawn number still unused, then a
+ *  leftover page word's key starting with a letter, is that number and that word: both are taken. Nothing else is
+ *  split, and a drawn number serves once. */
+const splitDrawnNumbers = (
+  leftover: number[],
+  words: readonly SourceWord[],
+  numbers: Map<string, number>,
+  pageWord: { keys: readonly string[]; used: Uint8Array },
+): number[] => {
+  const unusedByKey = new Map<string, number[]>();
+  pageWord.keys.forEach((key, j) => {
+    if (pageWord.used[j] === 0) unusedByKey.set(key, [...(unusedByKey.get(key) ?? []), j]);
+  });
+  return leftover.filter((i) => {
+    const match = /^(\p{Nd}+)(\p{L}.*)$/u.exec(words[i]!.key);
+    if (match === null) return true;
+    const [, number, rest] = match as unknown as [string, string, string];
+    const free = numbers.get(number) ?? 0;
+    const pages = unusedByKey.get(rest);
+    if (free === 0 || pages === undefined || pages.length === 0) return true;
+    numbers.set(number, free - 1);
+    pageWord.used[pages.shift()!] = 1;
     return false;
   });
 };
@@ -477,7 +512,9 @@ export function textConservation<R extends ConservationRun>(
   srcTo.forEach((j, i) => {
     if (j === -1) srcLeft.push(i);
   });
-  srcLeft = absorb(srcLeft, src, extras);
+  const drawnNumbers = keyBag(extras);
+  srcLeft = absorbFrom(srcLeft, src, drawnNumbers);
+  srcLeft = splitDrawnNumbers(srcLeft, src, drawnNumbers, { keys: body.map((w) => w.key), used: renUsed });
   srcLeft = absorb(srcLeft, src, options.deliberateRemovals ?? []);
   const pageLeft: number[] = [];
   renUsed.forEach((used, j) => {

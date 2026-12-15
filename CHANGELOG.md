@@ -6,6 +6,14 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.7.1] - 2026-12-15
+
+### Fixed
+
+- `textConservation`: a source word that a reading glued to its list marker (« 1.Confirmer ») is the number the page
+  draws in front of the item and the item's first word, when both are still unmatched; a drawn number serves once.
+  Before, the check said those letters were lost.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
