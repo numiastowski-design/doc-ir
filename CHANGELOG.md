@@ -6,6 +6,14 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.9.0] - 2026-12-17
+
+### Added
+
+- `cards` on a `table` block: each cell is a card (a short text with a large number first, on a filled panel, the
+  panels in a regular grid), the cells in reading order. Written by a PDF reader that measures the panels; absent on
+  every other table.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added

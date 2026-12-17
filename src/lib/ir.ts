@@ -155,6 +155,11 @@ export type IRBlock =
       /** `true`: the empty columns are the table's point (the blank answers of a fill-in form, 13/12/2026), and stay
        *  published; every other table loses its empty columns (`withoutEmptyTableParts`). */
       keepsBlankColumns?: true;
+      /** `true`: each cell is a card (17/12/2026): a short text with a large number first, drawn on a filled panel, the
+       *  panels laid out in a regular grid (the stat cards of a report's front page). Cells are the cards in reading
+       *  order; the table is the grid, never data with a header. Written by a PDF reader that measures the panels;
+       *  absent on every other table. */
+      cards?: true;
       rows: {
         cells: { blocks: IRBlock[]; colspan?: number; rowspan?: number; header?: boolean }[];
       }[];
