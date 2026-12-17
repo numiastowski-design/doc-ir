@@ -6,6 +6,13 @@ All notable changes to `doc-ir` are written here. The format follows
 version may break the published surface, and a patch never does. Dates are the publication dates on
 the npm registry (UTC).
 
+## [0.8.0] - 2026-12-17
+
+### Added
+
+- `align` on an `image` block (`"right"` or `"center"`, the `BlockAlign` of paragraphs): where a picture standing
+  alone on its line sits on the page, as a PDF reader measures it. Absent means left or abstained.
+
 ## [0.7.1] - 2026-12-15
 
 ### Fixed

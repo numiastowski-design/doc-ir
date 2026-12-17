@@ -162,8 +162,10 @@ export type IRBlock =
        *  measures no geometry writes none. */
       columnWidths?: number[];
     }
-  /** `alt` is the source document's own alt text for the picture. */
-  | { kind: "image"; ref: ImageRef; alt?: string }
+  /** `alt` is the source document's own alt text for the picture. `align`: where a picture standing alone on its line
+   *  sits on the page, measured by a PDF reader (17/12/2026: a header logo at the right margin); absent, left or
+   *  abstained, as for a paragraph. */
+  | { kind: "image"; ref: ImageRef; alt?: string; align?: BlockAlign }
   | {
       kind: "chart";
       image?: ImageRef;
